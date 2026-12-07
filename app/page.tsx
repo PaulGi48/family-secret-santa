@@ -53,6 +53,6 @@ export default function Home() {
         <div className="divider"></div><p className="small">The organiser checks that every participant has one recipient and that family surname restrictions are respected before the draw is released.</p>
       </aside>
     </div>
-    <div className="footer">MADE WITH LOVE · FAMILY SECRET SANTA 2026</div>
+    <div className="footer">MADE WITH LOVE · FAMILY SECRET SANTA 2026<div style={{marginTop:12}}><a className="button secondary" href="/admin">Admin</a></div></div>
   </main>;
 }
