@@ -34,7 +34,8 @@ security definer
 set search_path = public
 as $$
 begin
-  delete from public.assignments;
+  -- Supabase's safe-update setting rejects unrestricted deletes.
+  delete from public.assignments where true;
   insert into public.assignments (giver_id, recipient_id)
   select (item->>'giver_id')::uuid, (item->>'recipient_id')::uuid
   from jsonb_array_elements(p_assignments) as item;

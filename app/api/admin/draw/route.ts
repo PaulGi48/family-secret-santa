@@ -10,7 +10,16 @@ export async function POST(){
  try{
   const assignments=generateAssignments((people||[]) as Person[]);
   const {error:saveError}=await supabase.rpc("replace_secret_santa_assignments",{p_assignments:assignments});
-  if(saveError) throw new Error(saveError.message);
+  if(saveError){
+   // Older databases may still have the unrestricted DELETE in the RPC. Keep
+   // the draw usable while the schema is being refreshed, using an explicit
+   // predicate that also satisfies Supabase's safe-update protection.
+   if(!saveError.message.includes("DELETE requires a WHERE clause")) throw new Error(saveError.message);
+   const {error:clearError}=await supabase.from("assignments").delete().not("giver_id","is",null);
+   if(clearError) throw new Error(clearError.message);
+   const {error:insertError}=await supabase.from("assignments").insert(assignments);
+   if(insertError) throw new Error(insertError.message);
+  }
   return NextResponse.json({ok:true,count:assignments.length});
  }catch(e){
   return NextResponse.json({error:e instanceof Error?e.message:"Unable to generate a complete draw."},{status:422});
